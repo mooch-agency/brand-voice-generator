@@ -551,25 +551,23 @@ export default function ContentGeneratorClientPage() {
     if (contentType === "linkedin-post") {
       contentPrompt = `
 Create a ${contentLength} LinkedIn post about "${topic}".
-${
+$${
   contentOutline
-    ? `Key points to include:
-${contentOutline}`
+    ? `Key points to include:\n${contentOutline}`
     : ""
 }
-${keywords ? `Include these keywords naturally: ${keywords}` : ""}
-${customContext ? `Professional Context: ${customContext}` : ""}
-
-IMPORTANT LINKEDIN POST  : ""}
-${customContext ? `Professional Context: ${customContext}` : ""}
+$${keywords ? `Include these keywords naturally: ${keywords}` : ""}
+$${customContext ? `Professional Context: ${customContext}` : ""}
 
 IMPORTANT LINKEDIN POST GUIDELINES:
-1. Keep the post professional and engaging
-2. Focus on clarity and readability
-3. DO NOT include hashtags
-4. Include a brief call-to-action at the end
-5. Maintain a professional tone suitable for LinkedIn
-6. Keep the post to approximately ${contentLength === "short" ? "100" : contentLength === "medium" ? "200" : "300"} words
+1. At the VERY TOP, use this format:
+Topic: How Apple's Vision Pro is changing the future of work
+2. Keep the post professional and engaging
+3. Focus on clarity and readability
+4. DO NOT include hashtags
+5. Include a brief call-to-action at the end
+6. Maintain a professional tone suitable for LinkedIn
+7. Keep the post to approximately $${contentLength === "short" ? "100" : contentLength === "medium" ? "200" : "300"} words
 
 LINKEDIN-SPECIFIC FORMATTING INSTRUCTIONS:
 1. Use very short paragraphs (1-3 sentences maximum)
@@ -579,28 +577,65 @@ LINKEDIN-SPECIFIC FORMATTING INSTRUCTIONS:
 5. Start with a strong, attention-grabbing first line
 6. End with a clear call-to-action or thought-provoking question
 `
+    } else if (contentType === "email-newsletter") {
+      contentPrompt = `
+Create a ${contentLength} email newsletter about "${topic}".
+$${
+  contentOutline
+    ? `Key points to include:\n${contentOutline}`
+    : ""
+}
+$${keywords ? `Include these keywords naturally: ${keywords}` : ""}
+$${customContext ? `Additional context: ${customContext}` : ""}
+
+IMPORTANT EMAIL NEWSLETTER GUIDELINES:
+1. At the VERY TOP of the email, output the subject and preheader inside a <div class='email-header'>, each as a bolded HTML paragraph. After this div, add a horizontal rule <hr /> to clearly separate the header from the rest of the email. For example:
+<div class="email-header">
+  <p><strong>Subject:</strong> Apple's Latest Innovations in AI and Sustainability</p>
+  <p><strong>Preheader:</strong> See how Apple is shaping the future with cutting-edge technology</p>
+</div>
+<hr />
+<!-- Then the rest of the email in HTML -->
+2. After this divider, continue with the rest of the email in HTML (starting with the greeting, e.g., 'Dear Apple Community,').
+3. Do NOT use plain text. The entire output must be valid HTML.
+4. Keep paragraphs short and scannable
+5. Include clear calls-to-action
+6. End with a professional sign-off
+7. Keep the content to approximately $${contentLength === "short" ? "200-300" : contentLength === "medium" ? "300-400" : "400-500"} words
+
+EMAIL-SPECIFIC FORMATTING INSTRUCTIONS:
+1. Do NOT use code blocks or markdown formatting
+2. Use HTML email-safe tags (<p>, <h2>, <ul>, <li>, etc.) for the main email body
+3. Include a clear visual hierarchy
+4. Make it mobile-friendly
+5. Use bullet points for key information
+6. The subject and preheader must be HTML, not plain text
+7. Include a preheader text
+`
     } else {
       // Original blog post prompt
       contentPrompt = `
 Create a ${contentLength} blog post about "${topic}".
-${
+$${
   contentOutline
-    ? `Key points to include:
-${contentOutline}`
+    ? `Key points to include:\n${contentOutline}`
     : ""
 }
-${keywords ? `Include these keywords naturally: ${keywords}` : ""}
-${customContext ? `Additional context: ${customContext}` : ""}
+$${keywords ? `Include these keywords naturally: ${keywords}` : ""}
+$${customContext ? `Additional context: ${customContext}` : ""}
 
 Important formatting instructions:
-1. Return ONLY the HTML content for the blog post - do not include <!DOCTYPE>, <html>, <head>, or <body> tags
-2. Use semantic HTML tags for structure (<h1>, <h2>, <p>, <ul>, <ol>, etc.)
-3. Keep paragraphs concise (3-4 sentences max)
-4. Use bullet points or numbered lists where appropriate
-5. Include subheadings to break up content
-6. Do not include any CSS or styling in the HTML
-7. Make the content engaging and visually appealing
-8. Do not wrap the response in code blocks or markdown formatting
+1. At the VERY TOP, use this format:
+Subject: The Evolution of Apple's Design Philosophy
+Preheader: Discover how Apple's approach to design has changed the tech world
+2. Return ONLY the HTML content for the blog post - do not include <!DOCTYPE>, <html>, <head>, or <body> tags
+3. Use semantic HTML tags for structure (<h1>, <h2>, <p>, <ul>, <ol>, etc.)
+4. Keep paragraphs concise (3-4 sentences max)
+5. Use bullet points or numbered lists where appropriate
+6. Include subheadings to break up content
+7. Do not include any CSS or styling in the HTML
+8. Make the content engaging and visually appealing
+9. Do not wrap the response in code blocks or markdown formatting
 `
     }
 
@@ -666,6 +701,16 @@ Important formatting instructions:
        .split("\n\n")
        .map((paragraph) => `<p>${paragraph}</p>`)
        .join("")}
+   </div>
+   `
+        } else if (contentType === "email-newsletter") {
+          // For email newsletters, process exactly like blog posts
+          content = cleanHtmlContent(result.data)
+
+          // Wrap in a div with the same styling as blog posts
+          content = `
+   <div class="prose prose-slate dark:prose-invert max-w-none space-y-6 font-inter">
+     ${content}
    </div>
    `
         } else {
@@ -950,6 +995,8 @@ Important formatting instructions:
         return "LinkedIn Post"
       case "blog-post":
         return "Blog Post"
+      case "email-newsletter":
+        return "Email Newsletter"
       default:
         return "Content"
     }
@@ -1127,9 +1174,7 @@ Important formatting instructions:
                   <SelectContent>
                     <SelectItem value="blog-post">Blog Post</SelectItem>
                     <SelectItem value="linkedin-post">LinkedIn Post</SelectItem>
-                    <SelectItem value="email-newsletter" disabled>
-                      Email Newsletter (Coming Soon)
-                    </SelectItem>
+                    <SelectItem value="email-newsletter">Email Newsletter</SelectItem>
                     <SelectItem value="twitter-post" disabled>
                       Twitter Post (Coming Soon)
                     </SelectItem>
@@ -1147,6 +1192,8 @@ Important formatting instructions:
                   placeholder={
                     contentType === "linkedin-post"
                       ? "E.g., Our new product launch"
+                      : contentType === "email-newsletter"
+                      ? "E.g., Apple's latest innovations in AI and sustainability"
                       : "E.g., Benefits of content marketing"
                   }
                   value={topic}
@@ -1186,13 +1233,14 @@ Important formatting instructions:
                   ref={outlineTextareaRef}
                   placeholder={
                     contentType === "linkedin-post"
-                      ? "E.g., Mention our new partnership, include recent statistics"
-                      : "E.g., Include a section on benefits, mention our recent case study"
+                      ? "E.g., 1. Key feature highlights 2. Benefits for users 3. Call to action"
+                      : contentType === "email-newsletter"
+                      ? "E.g., 1. Vision Pro launch highlights 2. New sustainability initiatives 3. Upcoming product events"
+                      : "E.g., 1. Introduction 2. Main points 3. Conclusion"
                   }
                   value={contentOutline}
                   onChange={handleContentOutlineChange}
-                  className="min-h-[120px] resize-y overflow-hidden" // Increased height from 60px to 120px
-                  rows={4} // Increased from 2 to 4 rows
+                  className="min-h-[80px] resize-y"
                 />
                 <p className="text-xs text-muted-foreground">Even rough ideas help improve results</p>
               </div>
@@ -1268,7 +1316,7 @@ Important formatting instructions:
 
                     <div className="space-y-2">
                       <Label htmlFor="custom-context">
-                        {contentType === "linkedin-post" ? "Professional Context" : "Additional Context"}
+                        {contentType === "linkedin-post" ? "Professional Context" : contentType === "email-newsletter" ? "Additional Context" : "Additional Context"}
                       </Label>
                       <Textarea
                         id="custom-context"
@@ -1276,6 +1324,8 @@ Important formatting instructions:
                         placeholder={
                           contentType === "linkedin-post"
                             ? "E.g., we're sharing this achievement with our professional network, highlight our company values"
+                            : contentType === "email-newsletter"
+                            ? "E.g., Include our Q2 earnings, mention the new Vision Pro developer kit, add a special education discount"
                             : "E.g., add more about your business, include a call to action, add a customer quote, etc."
                         }
                         value={customContext}
