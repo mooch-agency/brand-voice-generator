@@ -1191,10 +1191,10 @@ Preheader: Discover how Apple's approach to design has changed the tech world
                   id="topic"
                   placeholder={
                     contentType === "linkedin-post"
-                      ? "E.g., Our new product launch"
+                      ? "E.g., Apple Vision Pro and the future of work"
                       : contentType === "email-newsletter"
                       ? "E.g., Apple's latest innovations in AI and sustainability"
-                      : "E.g., Benefits of content marketing"
+                      : "E.g., Apple's ecosystem for creative pros"
                   }
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
@@ -1231,12 +1231,24 @@ Preheader: Discover how Apple's approach to design has changed the tech world
                 <Textarea
                   id="content-outline"
                   ref={outlineTextareaRef}
-                  placeholder={
+                  stackedPlaceholder={
                     contentType === "linkedin-post"
-                      ? "E.g., 1. Key feature highlights 2. Benefits for users 3. Call to action"
+                      ? [
+                          "1. Vision Pro launch highlights",
+                          "2. Impact on remote work",
+                          "3. Call to action for professionals",
+                        ]
                       : contentType === "email-newsletter"
-                      ? "E.g., 1. Vision Pro launch highlights 2. New sustainability initiatives 3. Upcoming product events"
-                      : "E.g., 1. Introduction 2. Main points 3. Conclusion"
+                      ? [
+                          "1. Apple Vision Pro announcement",
+                          "2. New sustainability initiatives",
+                          "3. Upcoming Apple events",
+                        ]
+                      : [
+                          "1. Introduction: Apple's design philosophy",
+                          "2. Main points: Ecosystem, privacy, innovation",
+                          "3. Conclusion: Apple's impact on creativity",
+                        ]
                   }
                   value={contentOutline}
                   onChange={handleContentOutlineChange}
@@ -1265,7 +1277,7 @@ Preheader: Discover how Apple's approach to design has changed the tech world
                       <Label htmlFor="keywords">Keywords (optional)</Label>
                       <Input
                         id="keywords"
-                        placeholder="E.g., SEO, marketing, strategy"
+                        placeholder="E.g., iPhone, MacBook, privacy, innovation, ecosystem"
                         value={keywords}
                         onChange={(e) => setKeywords(e.target.value)}
                       />
@@ -1277,7 +1289,7 @@ Preheader: Discover how Apple's approach to design has changed the tech world
                       <div className="flex gap-2">
                         <Input
                           id="reference-url"
-                          placeholder="E.g., https://example.com/article"
+                          placeholder="E.g., https://apple.com/newsroom/2024/vision-pro-announcement"
                           value={referenceUrl}
                           onChange={(e) => {
                             setReferenceUrl(e.target.value)
@@ -1321,12 +1333,23 @@ Preheader: Discover how Apple's approach to design has changed the tech world
                       <Textarea
                         id="custom-context"
                         ref={customContextRef}
-                        placeholder={
+                        stackedPlaceholder={
                           contentType === "linkedin-post"
-                            ? "E.g., we're sharing this achievement with our professional network, highlight our company values"
+                            ? [
+                                "• Sharing Apple's achievements with the tech community",
+                                "• Highlight Apple's commitment to privacy and innovation",
+                              ]
                             : contentType === "email-newsletter"
-                            ? "E.g., Include our Q2 earnings, mention the new Vision Pro developer kit, add a special education discount"
-                            : "E.g., add more about your business, include a call to action, add a customer quote, etc."
+                            ? [
+                                "• Include Q2 earnings for Apple",
+                                "• Mention Vision Pro developer kit",
+                                "• Add special education discount for teachers",
+                              ]
+                            : [
+                                "• Add more about Apple's business values",
+                                "• Include a call to action for Apple Store",
+                                "• Add a customer quote about using MacBook for design work",
+                              ]
                         }
                         value={customContext}
                         onChange={handleCustomContextChange}
